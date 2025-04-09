@@ -1,0 +1,43 @@
+Service Identification
+	1. 	Name: UserService
+		Primary Rensponsibility: To store the user database,authorization and authentication
+		Reason: 
+		
+	2.	Name: MoviesCatalog
+		Primary Rensponsibility: For Browsing, have filters based on language. Works with the movie info like movie name, gender, poster, cast & crew
+		Reason: 
+		
+	3.	Name: ChooseSeats
+		Primary Responsibility: Choose the seats to book
+		Reason: To know the seats availability
+	
+	4.	Name: MakePayment
+		Primary Responsibility: For making payment
+		Reason: 
+	
+	5. 	Name: SendNotification
+		Primary Responsibility: To send message after the booking
+		Reason: To send the notification to the user.
+		
+
+Data Management Strategy
+	1. UserService: Need a database to store user data. SQL is better here
+	2. MoviesCatalog: It needs its own database to store the movie details. Mongodb (NoSQL) is better here, since the fields in the document may vary.
+	3. ChooseSeats: It needs its own database to store the seats availability. SQL is better here
+	4. MakePayment: We need database, to store the payment status, refunds on failure, to avoid multiple deductions on retries.
+					After the payment is successful, it will communicate with ChooseSeats Service to make the seats unavailable.
+	5. SendNotification: We need mongo database for this service. After payment is successful, MakePayment service will send a message to 
+						SendNotification Service using message brocker. Then this service will send a message to the user.
+
+
+Service Communication
+	1. User logins
+	2. MoviesCatalog service should take the user location from the UserLocation service using REST API and should display the movies available in the selected location.
+	3. User will choose the moview, here User will communicate with the ChooseSeats using REST API, to know the seats availability
+	4. User will choose the seats using REST API
+	5. User will make the payment using MakePayment service. We use message queue here. Once ticket is booked send the notification to the useer,
+		update the ChooseSeats service.
+		
+Error Handling & Fault Tolerance
+	Service Failures – What happens if the Payment Service goes down? ------> Retry till it reach threshold. Store the transaction details and ask the user to try again
+	Retries – Should failed requests be retried? If yes, how? ----> failures such as timeouts can be retried for 3 -5 times using circuit breaker pattern. 
